@@ -1,6 +1,17 @@
 # CHANGELOG
 
 
+## v0.4.0 (2026-12-02)
+
+### Features
+
+- **config**: ✨ configure the server through environment variables
+  ([`50aa1be`](https://github.com/MatthieuSarter/socquette/commit/50aa1be22d529a5a11096e7688397d75853b427a))
+
+- **docker**: ✨ distribute the server as a Docker image
+  ([`bed38cf`](https://github.com/MatthieuSarter/socquette/commit/bed38cfe8323de33d57fb6d4f6aa2a0541390a1c))
+
+
 ## v0.3.0 (2026-11-16)
 
 ### Features
