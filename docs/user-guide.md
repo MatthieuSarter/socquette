@@ -36,7 +36,49 @@ socquette --serve
 runs the server in the console (logs on screen and in `socquette.log`) until Ctrl+C. `socquette --version` prints the
 version.
 
+Without the window, edit `socquette.toml` by hand (see [configuration](configuration.md)); the running server applies
+it within seconds. `socquette --hash-password` computes a user's `password_hash`: type the password (it isn't shown),
+or pipe it on the standard input.
+
 On Linux, the window installs a systemd unit; it needs to run as root for that (`sudo socquette`).
+
+## Docker
+
+On Linux, the server also runs as a Docker image (server only, no window). Build it from the repository with the
+provided `compose.yaml`:
+
+```bash
+mkdir config && sudo chown 65532:65532 config     # the image runs as user 65532 and writes its log there
+docker compose run --rm socquette --hash-password  # type the password, copy the hash
+sudoedit config/socquette.toml                     # enable the proxies, add the user with that hash
+docker compose up -d
+docker compose logs -f
+```
+
+`config/` holds `socquette.toml`, `socquette.log` and `socquette.pid`; the server picks up changes to the file without
+a restart. To edit the file without `sudo`, run the container as your own user instead: add `user: "1000:1000"` (your
+`id -u` and `id -g`) to the service and leave `config/` yours.
+
+The compose file uses the **host network**: the proxies listen directly on the host's interfaces, at the ports of
+`socquette.toml`, and nothing needs publishing. Open them in the host firewall yourself (**Configure firewall** is a
+window feature), e.g. `sudo ufw allow 1080` and `sudo ufw allow 8080/tcp`.
+
+### Don't publish the ports (`-p`) with trusted networks
+
+With Docker's usual port publishing (`-p 1080:1080`, `ports:` in compose) instead of the host network, Docker may
+relay connections on Socquette's behalf, and Socquette then sees Docker's address (typically `172.17.0.1`, the gateway
+of the Docker network) as the client's instead of the real one. That happens for connections made from the host
+itself, for IPv6 clients of an IPv4-only container, with rootless Docker (always), and with Docker Desktop on Windows
+and macOS (always). Since [trusted networks](configuration.md) let clients in **by source address, without a
+password**:
+
+- a trusted network containing Docker's address (e.g. `172.16.0.0/12`, or a broad "private ranges" list) lets **every
+  client in without a password**, from anywhere: an open proxy;
+- a trusted network for your LAN stops matching, and your LAN clients are asked for a password;
+- the log shows Docker's address for every client.
+
+So keep the host network whenever trusted networks are in use. With published ports, only use password
+authentication, and check in the log that client addresses are the real ones before adding any trusted network.
 
 ## Reaching it from the Internet
 

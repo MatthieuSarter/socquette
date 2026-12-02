@@ -60,7 +60,7 @@ socks = true
 | `socks.anonymous`         | `false`   | As for HTTP.                                                                        |
 | `socks.advertise_address` | `""`      | IP or host name announced to UDP clients (your public address); empty: `0.0.0.0`. |
 | `users[].name`            |           | User name, unique, at most 255 bytes.                                               |
-| `users[].password_hash`   |           | bcrypt hash of the password (the window computes it).                              |
+| `users[].password_hash`   |           | bcrypt hash of the password (the window or `socquette --hash-password` computes it). |
 | `users[].http`            | `false`   | The user may use the HTTP proxy.                                                    |
 | `users[].socks`           | `false`   | The user may use the SOCKS proxy.                                                   |
 | `networks[].name`         |           | Name of a trusted network, unique; shown in the log's `user` column.              |
@@ -73,7 +73,8 @@ use the proxy (the first such network, in file order, names it in the log), else
 that sends credentials is checked on them alone: wrong credentials are refused even from a trusted network. On a
 proxy listening on `::`, IPv4 clients (seen as `::ffff:a.b.c.d`) match the IPv4 entries. The source address is the TCP
 peer's: behind a reverse proxy (see the [user guide](user-guide.md#http-proxy-behind-a-tls-reverse-proxy)), it is the
-reverse proxy's, and `X-Forwarded-For` is not trusted.
+reverse proxy's, and `X-Forwarded-For` is not trusted. In Docker with published ports, it may be Docker's: see
+[the user guide](user-guide.md#dont-publish-the-ports--p-with-trusted-networks).
 
 The HTTP and SOCKS proxies can't both be enabled on the same address and port. A host name in `advertise_address`
 (e.g. a dynamic DNS name) is resolved at every UDP association, so a changing home IP is followed.

@@ -34,6 +34,13 @@ CGO_ENABLED=1 GOOS=windows CC=x86_64-w64-mingw32-gcc go build -trimpath -ldflags
 
 `go-winres` writes `rsrc_windows_amd64.syso` (icon, `asInvoker` manifest, version info), picked up by `go build`.
 
+### Server-only build and Docker image
+
+`CGO_ENABLED=0 go build -tags nogui .` builds a static binary without the window (no C compiler needed). The
+`Dockerfile` does just that and copies it into a `scratch` image (`docker build -t socquette .`), run as user 65532
+with `SOCQUETTE_CONF=/config`; `compose.yaml` runs it on the host network (see the
+[user guide](user-guide.md#docker) for why).
+
 ## CI and releases
 
 `.forgejo/workflows/ci.yaml` is a custom workflow (repo-linter has no Go stack): gitleaks, lint + tests + coverage

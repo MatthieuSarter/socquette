@@ -7,7 +7,11 @@ One Go module, one binary. `main.go` dispatches on the command line:
 | `socquette`                             | `internal/gui`: the Fyne configuration window                  |
 | `socquette --serve`                     | `internal/control.RunServe` → `internal/server.Run`            |
 | `socquette --service <action> --conf <dir>` | `internal/control.Do`: install/uninstall/start/stop the service, or set the firewall rules (hidden, run elevated by the window) |
+| `socquette --hash-password`             | reads a password (`internal/auth.ReadPassword`), prints its bcrypt hash |
 | `socquette --version`                   | prints `internal/version.Version`                              |
+
+The window is reached through `openWindow` (`window.go`). Built with the `nogui` tag, `window_nogui.go` replaces it
+with an error message: the binary then has neither Fyne nor CGO, and is static (the Docker image).
 
 ## Packages
 

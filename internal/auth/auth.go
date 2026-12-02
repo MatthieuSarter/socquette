@@ -2,10 +2,14 @@
 package auth
 
 import (
+	"bufio"
 	"crypto/sha256"
+	"errors"
 	"fmt"
+	"io"
 	"net/netip"
 	"runtime"
+	"strings"
 	"sync"
 
 	"golang.org/x/crypto/bcrypt"
@@ -29,6 +33,18 @@ func HashPassword(password string) (string, error) {
 		return "", fmt.Errorf("hash password: %w", err)
 	}
 	return string(h), nil
+}
+
+// ReadPassword returns the first line of r without its line ending, as piped to `socquette --hash-password`.
+func ReadPassword(r io.Reader) (string, error) {
+	line, err := bufio.NewReader(r).ReadString('\n')
+	if err != nil && !errors.Is(err, io.EOF) {
+		return "", fmt.Errorf("read password: %w", err)
+	}
+	if line = strings.TrimRight(line, "\r\n"); line == "" {
+		return "", errors.New("empty password")
+	}
+	return line, nil
 }
 
 // verifySlots bounds the bcrypt checks running at once, across reloads: each costs tens of milliseconds of a core,

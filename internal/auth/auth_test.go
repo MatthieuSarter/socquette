@@ -3,6 +3,7 @@ package auth
 import (
 	"errors"
 	"net/netip"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -34,6 +35,19 @@ func TestHashPasswordIsNotThePassword(t *testing.T) {
 	h, err := HashPassword("secret")
 	if err != nil || h == "" || h == "secret" {
 		t.Fatalf("hash=%q err=%v", h, err)
+	}
+}
+
+func TestReadPassword(t *testing.T) {
+	for in, want := range map[string]string{"secret\n": "secret", "secret\r\nmore\n": "secret", "sec ret": "sec ret"} {
+		if got, err := ReadPassword(strings.NewReader(in)); err != nil || got != want {
+			t.Errorf("ReadPassword(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	for _, in := range []string{"", "\n", "\r\n"} {
+		if _, err := ReadPassword(strings.NewReader(in)); err == nil {
+			t.Errorf("ReadPassword(%q): no error for an empty password", in)
+		}
 	}
 }
 

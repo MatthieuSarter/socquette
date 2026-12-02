@@ -1,0 +1,11 @@
+---
+# See "Docker" in docs/user-guide.md. The host network keeps the clients' real source addresses, which the trusted
+# networks rely on: don't switch to port mapping without reading that section.
+services:
+  socquette:
+    build: .
+    image: socquette
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./config:/config

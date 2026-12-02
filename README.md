@@ -11,6 +11,8 @@ connection while you are away. Linux works too.
 - Configuration in a `socquette.toml` file, applied on the fly by the running server.
 - A configuration window (French, English, Spanish; light, dark or automatic theme) that also installs Socquette as a
   Windows service and starts or stops it.
+- On Linux, a server-only Docker image (see [Docker](docs/user-guide.md#docker), and its warning about trusted
+  networks).
 
 ## 🤖 AI Usage Disclaimer
 

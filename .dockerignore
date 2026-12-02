@@ -1,0 +1,33 @@
+*
+!go.mod
+!go.sum
+!*.go
+!internal/
+
+# BEGIN REPO-LINTER DEFINED ENTRIES
+*.egg-info
+*.py[cod]
+.env
+.env.*
+!.env.sample
+.forgejo
+.git
+.githooks
+.idea
+.just
+.mypy_cache
+.pytest_cache
+.reports
+.ruff_cache
+.run
+.sonarlint
+.superpowers
+.uv
+.venv
+__pycache__
+build
+dist
+node_modules
+temp
+vendor
+# END REPO-LINTER DEFINED ENTRIES
