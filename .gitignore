@@ -17,6 +17,7 @@ socquette.pid
 .pytest_cache
 .reports
 .ruff_cache
+.superpowers
 .uv
 .venv
 __pycache__
