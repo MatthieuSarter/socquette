@@ -35,11 +35,13 @@ def s(*points: float) -> list[float]:
     return [p * SCALE for p in points]
 
 
-def draw_icon() -> Image.Image:
-    """Draw the icon at UNIT * SCALE pixels.
+def save_icon(paths: list[Path]) -> None:
+    """Draw the icon at UNIT * SCALE pixels, downscale it to 256x256 and save it to each path.
 
-    Returns:
-        The RGBA master image.
+    No Pillow type appears in a signature: mypy checks this script without Pillow installed.
+
+    Args:
+        paths: Where to save the icon.
     """
     img = Image.new("RGBA", (UNIT * SCALE, UNIT * SCALE), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -53,15 +55,15 @@ def draw_icon() -> Image.Image:
     # Cuff stripes.
     for top in (44, 70):
         d.rectangle(s(112, top, 184, top + 14), fill=STRIPE)
-    return img
+    icon = img.resize((256, 256), Image.Resampling.LANCZOS)
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        icon.save(path)
 
 
 def main() -> None:
     """Render and save the icons."""
-    icon = draw_icon().resize((256, 256), Image.Resampling.LANCZOS)
-    for path in OUTPUTS:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        icon.save(path)
+    save_icon(OUTPUTS)
 
 
 if __name__ == "__main__":
