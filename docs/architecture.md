@@ -35,8 +35,9 @@ tested over real loopback sockets. `gui`, `control` and `main` are thin shells e
 
 `server.Run` calls `tick` every 2 s:
 
-1. `os.Stat` the configuration; when its modification time or size changed, load and validate it. An invalid file is
-   logged once and ignored.
+1. `os.Stat` the configuration; when its modification time or size changed (and on the first tick, file or not),
+   load it, override it with the environment variables (`config.ApplyEnv`, pure) and validate the result. An invalid
+   result is logged once and ignored.
 2. A valid file swaps the `auth.Authenticator` and the UDP advertise address (atomic pointers read by the proxies on
    every new connection) — existing connections are untouched.
 3. Each proxy's wanted address (`server.Wanted`) is compared with the address actually bound. On a difference the new

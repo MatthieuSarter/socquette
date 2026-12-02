@@ -40,6 +40,9 @@ type fileStamp struct {
 	size int64
 }
 
+// noStamp is a stamp no file state has, not even "missing": the stamp of nothing loaded yet, or of no invalid file.
+var noStamp = fileStamp{size: -1}
+
 func stat(path string) (fileStamp, error) {
 	fi, err := os.Stat(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -66,7 +69,8 @@ type runner struct {
 }
 
 func newRunner(paths config.Paths, log *slog.Logger) *runner {
-	r := &runner{paths: paths, log: log}
+	// noStamp forces a first reload, so the environment variables apply even without file.
+	r := &runner{paths: paths, log: log, stamp: noStamp, badStamp: noStamp}
 	r.apply(config.Defaults())
 	socksServer := &socks5.Server{
 		Auth:      r.auth.Load,
@@ -106,8 +110,15 @@ func (r *runner) tick() {
 	r.bound = Listeners{HTTP: r.http.addr, SOCKS: r.socks.addr}
 }
 
+// reload loads the configuration file, overridden by the environment variables.
 func (r *runner) reload(st fileStamp) {
 	c, _, err := config.Load(r.paths.Config)
+	if err == nil {
+		c, err = config.ApplyEnv(c, os.LookupEnv)
+	}
+	if err == nil {
+		err = config.Validate(c)
+	}
 	if err != nil {
 		if st != r.badStamp {
 			r.log.Error("invalid configuration, keeping the previous one", "error", err)
@@ -115,7 +126,7 @@ func (r *runner) reload(st fileStamp) {
 		}
 		return
 	}
-	r.stamp, r.badStamp = st, fileStamp{}
+	r.stamp, r.badStamp = st, noStamp
 	r.apply(c)
 	w := Wanted(c)
 	r.log.Info("configuration loaded", "http", w.HTTP, "socks", w.SOCKS, "users", len(c.Users))

@@ -17,7 +17,8 @@ installed them, so they read the same file.
 The running server checks the file every 2 seconds and applies changes on the fly: new users and rights apply to new
 connections, listener changes rebind the proxy. Connections already open are not cut (except UDP relaying of a SOCKS
 proxy whose address changes). An invalid file is reported in `socquette.log` and ignored: the server keeps the last
-valid configuration. A missing file means both proxies are disabled.
+valid configuration. A missing file means both proxies are disabled, unless
+[environment variables](#environment-variables) enable them.
 
 ## `socquette.toml`
 
@@ -81,6 +82,31 @@ The HTTP and SOCKS proxies can't both be enabled on the same address and port. A
 
 To compute a password hash by hand, any bcrypt tool works, e.g. `htpasswd -nbB alice password` (keep the part after
 `alice:`).
+
+## Environment variables
+
+The server also reads these variables, which override the matching keys of `socquette.toml` (the file is then
+optional: without it, they apply on top of the defaults). An unset or empty variable leaves its key as is. Booleans
+take `true` or `false` (also `1`/`0`).
+
+| Variable                            | Key                       |
+|-------------------------------------|---------------------------|
+| `SOCQUETTE_HTTP_ENABLED`            | `http.enabled`            |
+| `SOCQUETTE_HTTP_LISTEN`             | `http.listen`             |
+| `SOCQUETTE_HTTP_PORT`               | `http.port`               |
+| `SOCQUETTE_HTTP_ANONYMOUS`          | `http.anonymous`          |
+| `SOCQUETTE_SOCKS_ENABLED`           | `socks.enabled`           |
+| `SOCQUETTE_SOCKS_LISTEN`            | `socks.listen`            |
+| `SOCQUETTE_SOCKS_PORT`              | `socks.port`              |
+| `SOCQUETTE_SOCKS_ANONYMOUS`         | `socks.anonymous`         |
+| `SOCQUETTE_SOCKS_ADVERTISE_ADDRESS` | `socks.advertise_address` |
+
+`SOCQUETTE_USER` and `SOCQUETTE_PASSWORD_HASH` (the `password_hash`, see above), set together, add one user allowed on
+both proxies; a user of the same name in the file is replaced. Trusted networks can only be set in the file.
+
+The variables are read by the server process: set them where it starts (the Docker container, the systemd unit...).
+The configuration window only edits the file, so it doesn't show them. An invalid value is reported in `socquette.log`
+like an invalid file, and the server keeps the last valid configuration.
 
 ## Configuration window preferences
 

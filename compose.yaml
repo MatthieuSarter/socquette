@@ -9,3 +9,10 @@ services:
     restart: unless-stopped
     volumes:
       - ./config:/config
+    # Optional: override socquette.toml, or replace it (see "Environment variables" in docs/configuration.md).
+    # Double every "$" of the password hash, or compose takes them for variables.
+    # environment:
+    #   SOCQUETTE_HTTP_ENABLED: "true"
+    #   SOCQUETTE_SOCKS_ENABLED: "true"
+    #   SOCQUETTE_USER: alice
+    #   SOCQUETTE_PASSWORD_HASH: $$2a$$10$$...

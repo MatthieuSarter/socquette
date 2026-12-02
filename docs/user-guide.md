@@ -63,6 +63,20 @@ The compose file uses the **host network**: the proxies listen directly on the h
 `socquette.toml`, and nothing needs publishing. Open them in the host firewall yourself (**Configure firewall** is a
 window feature), e.g. `sudo ufw allow 1080` and `sudo ufw allow 8080/tcp`.
 
+### Without configuration file
+
+The [environment variables](configuration.md#environment-variables) can replace `socquette.toml`, trusted networks
+excepted. In `compose.yaml`, uncomment and fill the `environment:` block; **double every `$` of the password hash**
+(`$$2a$$10$$...`), or compose takes them for variables. With `docker run`, quote the hash with single quotes:
+
+```bash
+docker run -d --name socquette --network host --restart unless-stopped \
+  -e SOCQUETTE_SOCKS_ENABLED=true -e SOCQUETTE_HTTP_ENABLED=true \
+  -e SOCQUETTE_USER=alice -e 'SOCQUETTE_PASSWORD_HASH=$2a$10$...' socquette
+```
+
+Without a `config/` volume, the log only stays inside the container: read it with `docker logs`.
+
 ### Don't publish the ports (`-p`) with trusted networks
 
 With Docker's usual port publishing (`-p 1080:1080`, `ports:` in compose) instead of the host network, Docker may

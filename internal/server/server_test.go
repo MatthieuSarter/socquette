@@ -284,6 +284,32 @@ func TestDisableClosesListener(t *testing.T) {
 	}
 }
 
+func TestEnvWithoutFile(t *testing.T) {
+	origin := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { /* 200, empty body */ }))
+	defer origin.Close()
+	addr := net.JoinHostPort(loopback, strconv.Itoa(freePort(t)))
+	_, port, _ := net.SplitHostPort(addr)
+	t.Setenv(config.EnvHTTPEnabled, "true")
+	t.Setenv(config.EnvHTTPListen, loopback)
+	t.Setenv(config.EnvHTTPPort, port)
+	t.Setenv(config.EnvUser, "alice")
+	t.Setenv(config.EnvUserHash, testHash)
+	f := newFixture(t)
+	f.r.tick()
+	if got := proxyGet(t, addr, origin.URL); got != http.StatusOK {
+		t.Errorf("status = %d; logs:\n%s", got, f.logs)
+	}
+}
+
+func TestInvalidEnvKeepsState(t *testing.T) {
+	t.Setenv(config.EnvHTTPPort, "not-a-port")
+	f := newFixture(t)
+	f.r.tick()
+	if f.r.bound.HTTP != "" || !strings.Contains(f.logs.String(), config.EnvHTTPPort) {
+		t.Errorf("bound = %+v; logs:\n%s", f.r.bound, f.logs)
+	}
+}
+
 func TestMissingFileThenCreated(t *testing.T) {
 	f := newFixture(t)
 	f.r.tick()
